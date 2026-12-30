@@ -9,16 +9,21 @@ function extract
 {
 	local dir=$1-$2
 	local archive=$ROOTDIR/gnu/$1/$dir.$3
+	local patch=$ROOTDIR/patches/$dir.patch
 
-	# .done is only written after a complete extraction
-	[ -e "$dir/.done" ] && return
+	# .done is only written after a complete extraction, start again if the patch is newer
+	[ -e "$dir/.done" ] && [ ! "$patch" -nt "$dir/.done" ] && return
 
 	if [[ "$ENABLE_DOWNLOAD_CACHE" != "1" ]]; then
 		archive=$DOWNLOADDIR/$dir.$3
 	fi
 
 	rm -rf "$dir"
-	tar xvpf "$archive" && touch "$dir/.done" || exit 1
+	tar xvpf "$archive" || exit 1
+	if [ -e "$patch" ]; then
+		patch -d "$dir" -p1 -f < "$patch" || exit 1
+	fi
+	touch "$dir/.done" || exit 1
 }
 
 # Extract a library and put it in the GCC tree, replacing any previous version

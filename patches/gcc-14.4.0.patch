@@ -1,0 +1,65 @@
+Fixes for wrong 68000 code in GCC 14.4.0, from proposals on the GCC bug tracker.
+Remove each one once the GCC version in versions.sh includes it.
+
+- https://gcc.gnu.org/bugzilla/show_bug.cgi?id=128820 (ported from trunk)
+  fold-mem-offsets: store to the wrong address
+- https://gcc.gnu.org/bugzilla/show_bug.cgi?id=128524
+  dbmi/dbpl loops also take the early exit when the result is zero
+- https://gcc.gnu.org/bugzilla/show_bug.cgi?id=127841
+  invalid memory-to-memory sub.l in 64-bit subtractions
+
+--- a/gcc/fold-mem-offsets.cc
++++ b/gcc/fold-mem-offsets.cc
+@@ -150,6 +150,8 @@
+ /* The number of instructions that were simplified or eliminated.  */
+ static int stats_fold_count;
+ 
++bool get_fold_mem_root (rtx_insn *, rtx *, rtx *, HOST_WIDE_INT *);
++
+ /* Get the single reaching definition of an instruction inside a BB.
+    The definition is desired for REG used in INSN.
+    Return the definition insn or NULL if there's no definition with
+@@ -544,6 +546,13 @@
+ 	  if (use_set && MEM_P (SET_DEST (use_set))
+ 	      && reg_mentioned_p (dest, SET_SRC (use_set)))
+ 	    return 0;
++
++	  /* A memory-to-memory move is a root for its source operand only, so
++	     a use in its destination address would keep its old offset.  */
++	  rtx use_base;
++	  if (get_fold_mem_root (use, NULL, &use_base, NULL)
++	      && REGNO (use_base) != dest_regno)
++	    return 0;
+ 	}
+ 
+       bitmap_set_bit (&can_fold_insns, INSN_UID (def));
+--- a/gcc/config/m68k/m68k.cc
++++ b/gcc/config/m68k/m68k.cc
+@@ -1777,11 +1777,11 @@
+ 	break;
+ 
+       case PLUS:
+-	output_asm_insn ("dbpl %0,%l1\n\tjle %l2", operands);
++	output_asm_insn ("dbpl %0,%l1\n\tjpl %l2", operands);
+ 	break;
+ 
+       case MINUS:
+-	output_asm_insn ("dbmi %0,%l1\n\tjle %l2", operands);
++	output_asm_insn ("dbmi %0,%l1\n\tjmi %l2", operands);
+ 	break;
+ 
+       default:
+--- a/gcc/config/m68k/m68k.md
++++ b/gcc/config/m68k/m68k.md
+@@ -2872,9 +2872,9 @@
+ })
+ 
+ (define_insn "subdi_dishl32"
+-  [(set (match_operand:DI 0 "nonimmediate_operand" "+ro")
++  [(set (match_operand:DI 0 "nonimmediate_operand" "+r,o")
+     (minus:DI (match_dup 0)
+-        (ashift:DI (match_operand:DI 1 "general_operand" "ro")
++        (ashift:DI (match_operand:DI 1 "general_operand" "ro,d")
+             (const_int 32))))]
+   ""
+ {

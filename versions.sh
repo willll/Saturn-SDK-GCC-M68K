@@ -2,7 +2,7 @@
 
 export BINUTILSVER=2.44
 export BINUTILSREV=
-export GCCVER=14.3.0
+export GCCVER=14.4.0
 export GCCREV=
 export MPCVER=1.3.1
 export MPCREV=

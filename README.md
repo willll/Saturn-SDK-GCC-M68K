@@ -19,6 +19,8 @@ From the root of this repository, run:
 
 The compiler is installed in `toolchain/toolchain`. The machine types are
 detected by `var-elf.sh`, and the program versions are set in `versions.sh`.
+Fixes in `patches/<program>-<version>.patch` are applied to the sources (needs
+`patch`).
 
 These environment variables can be set before the build:
 
@@ -46,6 +48,6 @@ once the installation is finished, start Minty and :
 * reload .bashrc > source ~/.bashrc
 * Install git > pacman -S git
 * Install wget > pacman -S wget
-* Install make and co > pacman -S make automake texinfo bison autoconf mingw-w64-ucrt-x86_64-libiconv
+* Install make and co > pacman -S make patch automake texinfo bison autoconf mingw-w64-ucrt-x86_64-libiconv
 * clone this repository
 * > ./build-elf.sh
