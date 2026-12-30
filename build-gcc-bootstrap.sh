@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 set -e
 
 [ -d $BUILDDIR/gcc-bootstrap ] && rm -rf $BUILDDIR/gcc-bootstrap
@@ -30,7 +30,7 @@ export CDIR=$PWD
 	--without-headers \
 	--program-prefix=${PROGRAM_PREFIX} \
 	--disable-libssp -disable-nls --disable-multilib \
-	--disable-newlib
+	--disable-newlib --with-cpu=m68000
 
 make all-gcc $MAKEFLAGS
 make install-gcc $MAKEFLAGS

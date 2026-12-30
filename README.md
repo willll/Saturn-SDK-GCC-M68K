@@ -7,71 +7,34 @@ microprocessors.
 
 ## |BUILDING|
 
-### |GDB|
-
-TODO
-
-### |OVERALL|
-
-Currently, only GNU/Linux and Windows are actively supported as build targets.
-Other operating systems may work with modification to the build files. If you
-have made changes to build on a non-supported operating system, please use
-GitHub to make a pull request. All new build platforms are very much
+Currently, only GNU/Linux and Windows (through MSYS2, see below) are actively
+supported. Other operating systems may work with modification to the build
+files. If you have made changes to build on a non-supported operating system,
+please use GitHub to make a pull request. All new build platforms are very much
 appreciated.
 
-In order to successfully build GCC, the following environment variables need
-to be defined:
+From the root of this repository, run:
 
-- export SRCDIR=$(pwd)/source
-- export BUILDDIR=$(pwd)/build
-- export TARGETMACH=sh-elf
-- export BUILDMACH=x86_64-pc-linux-gnu
-- export HOSTMACH=x86_64-pc-linux-gnu
-- export INSTALLDIR=$(pwd)/toolchain
-- export SYSROOTDIR=$INSTALLDIR/sysroot
-- export ROOTDIR=$(pwd)
-- export DOWNLOADDIR=$(pwd)/download
-- export PROGRAM_PREFIX=sh-
+> ./build-elf.sh
 
-**A quick way to define them is to run var.sh.**
+The compiler is installed in `toolchain/toolchain`. The machine types are
+detected by `var-elf.sh`, and the program versions are set in `versions.sh`.
 
-**PROGRAM_PREFIX** is the prefix used before the tool's name, such as:
-saturn-sh2-gcc, where gcc is the program, with saturn-sh2- being the prefix.
-BUILDMACH is the development machine the compiler will run on.
+These environment variables can be set before the build:
 
-**HOSTMACH** is the system architecture the compiler will run on, while the
-TARGETMARCH is the architecture the program or library created from the Saturn
-SH-2 compilerwill run on.
+- **INSTALLDIR** : where to install the compiler. It is wiped before each build,
+  so the build stops if it contains files that a previous build did not create.
+- **PROGRAM_PREFIX** : the prefix used before the tool's name (default `m68k-`,
+  as in `m68k-gcc`).
+- **TARGETMACH** : the architecture the compiler generates code for (default
+  `m68k-elf`).
+- **ENABLE_DOWNLOAD_CACHE** : 1 (default) uses the archives in `gnu/`, 0 downloads
+  and verifies them (needs gpg, and curl or wget).
+- **ENABLE_STATIC_BUILD** : 1 (default, except on macOS) links the tools
+  statically, 0 links them dynamically.
+- **MAKEFLAGS** : options for make (default: one job per core).
 
-**BUILDMACH** is used for cross-compiling, set it to the current machine's build
-architecture, and the HOSTMACH to the platform the generated compiler will run
-on.  When not cross-compiling, set both HOSTMACH and BUILDMACH to the same
-value.
-Depending on the operating system the compiler is built on, additional tools
-may be required.  For cross-compiling for Windows, MinGW-w64 (i686 or x86_64)
-will be required on GNU/Linux systems.
-
-**ENABLE_DOWNLOAD_CACHE** can be set to 1 to skip the call to `download.sh`, for
-example if the dependency tarballs have already been downloaded using something
-else.
-
-**ENABLE_BOOTSTRAP** can be set to 1 to validate the build.
-
-**After the environment variables are set, run build-elf.sh.**
-
-**Note :** _There are no Windows batch files for compilation of the compiler on a native
-Windows install.  MSYS with MinGW-w64 or Cygwin may work, though they have not
-been tested._
-
-**Note2 :** A quick way to use this repository :
-
-> chmod 777 *.sh
->
-> dos2unix *
->
-> chmod +x *.sh
->
-> . ./var-elf.sh ./build-elf.sh
+`./test.sh` checks that the build does not wipe a directory it did not create.
 
 ### |MSYS2|
 
@@ -83,6 +46,6 @@ once the installation is finished, start Minty and :
 * reload .bashrc > source ~/.bashrc
 * Install git > pacman -S git
 * Install wget > pacman -S wget
-* Install make and co > pacman -S make automake texinfo bison autoconf mingw-w64-x86_64-libiconv
+* Install make and co > pacman -S make automake texinfo bison autoconf mingw-w64-ucrt-x86_64-libiconv
 * clone this repository
-* > ./var-elf.sh ./build-elf.sh
+* > ./build-elf.sh

@@ -5,7 +5,6 @@ export INSTALLDIR=${INSTALLDIR:=$PWD/toolchain/toolchain}
 export SYSROOTDIR=$INSTALLDIR/sysroot
 export ROOTDIR=${ROOTDIR:=$PWD}
 export DOWNLOADDIR=$PWD/toolchain/download
-export RELSRCDIR=./toolchain/source
 export SRCDIR=$PWD/toolchain/source
 export BUILDDIR=$PWD/toolchain/build
 
@@ -65,15 +64,12 @@ case "$UNAME_S" in
 esac
 
 # Toolchain-specific settings
-export GCC_BOOTSTRAP="--disable-bootstrap"
 export PROGRAM_PREFIX=${PROGRAM_PREFIX:=m68k-}
 export TARGETMACH=${TARGETMACH:=m68k-elf}
-export OBJFORMAT=${OBJFORMAT:=ELF}
 
 #export GCC_FINAL_FLAGS="--with-sysroot=$SYSROOTDIR"
 export GCC_FINAL_FLAGS=""
 export BINUTILS_CFLAGS="-s"
-export GCC_BOOTSTRAP_FLAGS=""
 
 # Source versions
 source versions.sh

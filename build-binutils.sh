@@ -13,7 +13,9 @@ $SRCDIR/binutils-${BINUTILSVER}${BINUTILSREV}/configure \
 	--host=$HOSTMACH --build=$BUILDMACH --target=$TARGETMACH \
 	--prefix=$INSTALLDIR \
 	--disable-werror -enable-install-libbfd \
-	--program-prefix=${PROGRAM_PREFIX} --disable-multilib --with-cpu=m68000
+	--program-prefix=${PROGRAM_PREFIX} \
+	--disable-multilib --disable-nls \
+	--with-cpu=m68000
 
 if [[ "$ENABLE_STATIC_BUILD" != "0" ]]; then
     make configure-host $MAKEFLAGS
